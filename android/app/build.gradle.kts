@@ -12,6 +12,9 @@ val syncPython by tasks.registering(Sync::class) {
     into(layout.buildDirectory.dir("tvc-python"))
 }
 tasks.named("preBuild") { dependsOn(syncPython) }
+// Chaquopy's merge<Variant>PythonSources reads the copy.
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("PythonSources") }
+    .configureEach { dependsOn(syncPython) }
 
 // Release signing comes from environment variables (GitHub Actions secrets); without them the
 // release build is signed with the debug key, which is fine for trying it but not for sharing updates.
