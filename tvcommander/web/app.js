@@ -380,7 +380,7 @@ function renderMain() {
     $('#emptyTitle').textContent = S.scanning ? 'Looking for TVs…' : 'No TVs found yet';
     $('#emptyText').textContent = S.scanning
       ? 'Searching your network for Samsung, LG, Sony, Vizio, Roku, Android TV, Google TV, Fire TV and Cast TVs.'
-      : 'Make sure your TVs are switched on and connected to the same network as this computer, then look again. You can also add a TV by its IP address.';
+      : 'Make sure your TVs are switched on and connected to the same Wi-Fi as this device, then look again. You can also add a TV by its IP address.';
     $('#emptyScan').disabled = S.scanning;
     return;
   }
@@ -1267,7 +1267,7 @@ function addTvModal() {
     if (!ctx.closed) ctx.body(`<p>${esc(message)}</p>`).actions([{ label: 'Close' }, { label: 'Try again', primary: true, onClick: again }]);
   };
   const start = () => {
-    ctx.body(`<p>TV Commander can look for TVs on your home network. They need to be switched on and on the same network as this computer.</p>
+    ctx.body(`<p>TV Commander can look for TVs on your home network. They need to be switched on and on the same Wi-Fi as this device.</p>
       <button class="btn primary wide-btn" id="findTvs" type="button">${icon('radar')}Find TVs</button>
       <form class="stack" id="ipForm">
         <label class="field-label" for="ipInput">Or add one by its IP address</label>
@@ -1308,7 +1308,7 @@ function addTvModal() {
         ]);
       } else {
         ctx.body(`<p>No new TVs found.</p>
-          <p class="small">Check that the TV is switched on and on the same network as this computer. Some TVs only answer when you add them by their IP address.</p>`)
+          <p class="small">Check that the TV is switched on and on the same Wi-Fi as this device. Some TVs only answer when you add them by their IP address.</p>`)
           .actions([{ label: 'Close' }, { label: 'Add by IP address', onClick: start }, { label: 'Look again', primary: true, onClick: find }]);
       }
       return true;
