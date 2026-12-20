@@ -65,7 +65,8 @@ chaquopy {
     defaultConfig {
         version = "3.13"
         pip {
-            // zeroconf ships no pure-Python wheel any more; wheels/ holds one built from its source
+            // zeroconf ships no pure-Python wheel any more, and adb-shell only a source package that
+            // Chaquopy won't build: wheels/ holds pure wheels built from their source
             // (see ../tools/pure_wheel.py). Everything else comes from PyPI or Chaquopy's own index.
             options("--find-links", file("wheels").absolutePath)
             install("-r", "requirements.txt")

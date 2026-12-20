@@ -29,9 +29,10 @@ alias `tvcommander`). Keep that keystore: Android only installs an update signed
 
 `app/requirements.txt` pins the libraries. Android has no compiler, so libraries with C extensions
 run as pure Python (aiohttp, yarl, multidict and friends publish pure wheels), and cryptography
-comes from Chaquopy's own index. zeroconf publishes no pure wheel, so `app/wheels/` holds one built
-from its source:
+comes from Chaquopy's own index. zeroconf publishes no pure wheel and adb-shell only a source
+package, so `app/wheels/` holds pure wheels built from their source:
 
 ```sh
 python android/tools/pure_wheel.py zeroconf==0.154.1 android/app/wheels
+python android/tools/pure_wheel.py adb-shell==0.4.4 android/app/wheels
 ```
