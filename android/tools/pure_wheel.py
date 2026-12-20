@@ -57,7 +57,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         env = {**os.environ, "SKIP_CYTHON": "1", "REQUIRE_CYTHON": "0"}
         subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "--no-binary", spec.split("=")[0].split("[")[0],
-                        "--no-cache-dir", "-w", tmp, spec], check=True, env=env)
+                        "--no-cache-dir", "--use-pep517", "-w", tmp, spec], check=True, env=env)
         built = next(Path(tmp).glob("*.whl"))
         print("Wrote", retag(built, out))
 
