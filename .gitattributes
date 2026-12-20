@@ -1,0 +1,11 @@
+# Source files use LF everywhere; Windows scripts keep CRLF so cmd/PowerShell run them reliably.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.whl binary

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <title>TV Commander</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f8cff' stroke-width='2' stroke-linecap='round'%3E%3Crect x='2' y='4' width='20' height='13' rx='2'/%3E%3Cpath d='M8 21h8M12 17v4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css?v=10">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- ============ TV list: a sidebar, or a strip across the top on phones ============ -->
+    <aside class="sidebar">
+      <header class="brand">
+        <span class="logo" data-icon="tv"></span>
+        <h1>TV Commander</h1>
+      </header>
+      <nav class="device-list" id="deviceList" aria-label="TVs"></nav>
+      <div class="side-foot">
+        <button class="btn" data-add><span data-icon="plus"></span>Add a TV</button>
+        <button class="btn ghost" data-admin><span data-icon="shield"></span>Admin panel</button>
+        <p class="side-note" id="lanUrl" hidden></p>
+      </div>
+    </aside>
+
+    <!-- ============ Main ============ -->
+    <main class="main" id="main">
+      <div class="banner warn notice" id="offlineBanner" role="status" hidden>
+        <div class="spinner"></div>
+        <div class="grow"><strong>Lost the connection to TV Commander.</strong> Trying again…</div>
+      </div>
+
+      <section class="empty" id="emptyState" hidden>
+        <div class="empty-art" data-icon="tv"></div>
+        <h2 id="emptyTitle">Looking for TVs…</h2>
+        <p id="emptyText"></p>
+        <div class="row gap wrap center">
+          <button class="btn primary" id="emptyScan"><span data-icon="radar"></span>Find TVs</button>
+          <button class="btn" data-add><span data-icon="plus"></span>Add by IP address</button>
+        </div>
+      </section>
+
+      <!-- ============ One TV ============ -->
+      <section class="device-view" id="deviceView" hidden>
+        <header class="dev-header">
+          <div class="now-art" id="nowArt" hidden></div>
+          <div class="dev-title">
+            <h2 id="devName"></h2>
+            <p class="dev-status"><span class="dot" id="devDot"></span><span id="devStatus"></span></p>
+          </div>
+          <div class="power-switch" id="powerSwitch" role="group" aria-label="Power" hidden></div>
+        </header>
+
+        <div class="banner" id="pairBanner" hidden>
+          <span data-icon="link"></span>
+          <div class="grow"><strong id="pairBannerTitle"></strong><br><span class="muted" id="pairBannerText"></span></div>
+          <button class="btn primary" id="pairBannerBtn">Pair now</button>
+        </div>
+
+        <div class="tv-body">
+          <!-- Remote -->
+          <div class="remote" id="remote" role="group" aria-label="Remote">
+            <div class="dpad-wrap">
+              <div class="dpad">
+                <button class="dir up" data-key="UP" data-repeat title="Up (↑)" aria-label="Up"><span data-icon="chev-up"></span></button>
+                <button class="dir left" data-key="LEFT" data-repeat title="Left (←)" aria-label="Left"><span data-icon="chev-left"></span></button>
+                <button class="ok" data-key="OK" title="OK (Enter)">OK</button>
+                <button class="dir right" data-key="RIGHT" data-repeat title="Right (→)" aria-label="Right"><span data-icon="chev-right"></span></button>
+                <button class="dir down" data-key="DOWN" data-repeat title="Down (↓)" aria-label="Down"><span data-icon="chev-down"></span></button>
+              </div>
+            </div>
+
+            <div class="remote-row two">
+              <button class="key big" data-key="BACK" title="Back (Backspace)"><span data-icon="back"></span><small>Back</small></button>
+              <button class="key big" data-key="HOME" title="Home (H)"><span data-icon="home"></span><small>Home</small></button>
+            </div>
+
+            <div class="rockers">
+              <div class="rocker">
+                <button data-key="VOL_UP" data-repeat title="Volume up (+)" aria-label="Volume up"><span data-icon="plus"></span></button>
+                <span class="rocker-label">VOL</span>
+                <button data-key="VOL_DOWN" data-repeat title="Volume down (−)" aria-label="Volume down"><span data-icon="minus"></span></button>
+              </div>
+              <div class="mid-keys">
+                <button class="key big" data-key="MUTE" id="muteBtn" title="Mute (M)"><span data-icon="mute"></span><small>Mute</small></button>
+                <button class="key big" data-key="PLAY_PAUSE" title="Play / Pause (Space)"><span data-icon="playpause"></span><small>Play</small></button>
+              </div>
+              <div class="rocker">
+                <button data-key="CH_UP" data-repeat title="Channel up (Page Up)" aria-label="Channel up"><span data-icon="chev-up"></span></button>
+                <span class="rocker-label">CH</span>
+                <button data-key="CH_DOWN" data-repeat title="Channel down (Page Down)" aria-label="Channel down"><span data-icon="chev-down"></span></button>
+              </div>
+            </div>
+
+            <div class="volume" id="volumeBox">
+              <span data-icon="vol" class="vol-ico"></span>
+              <input type="range" min="0" max="100" id="volSlider" aria-label="Volume">
+              <span class="vol-num" id="volNum">–</span>
+            </div>
+
+            <div class="remote-row">
+              <button class="key" data-key="INPUT" title="Input: opens the TV's own list of inputs"><span data-icon="input"></span><small>Input</small></button>
+              <button class="key" data-key="SETTINGS" title="TV menu: opens the TV's own settings on screen"><span data-icon="tv"></span><small>TV menu</small></button>
+              <button class="key" data-key="MENU" title="Menu"><span data-icon="menu"></span><small>Menu</small></button>
+              <button class="key" data-key="INFO" title="Info"><span data-icon="info"></span><small>Info</small></button>
+            </div>
+
+            <div class="remote-row media" data-keyset>
+              <button class="key slim" data-key="PREV" title="Previous" aria-label="Previous"><span data-icon="prev"></span></button>
+              <button class="key slim" data-key="REWIND" title="Rewind" aria-label="Rewind"><span data-icon="rew"></span></button>
+              <button class="key slim" data-key="STOP" title="Stop" aria-label="Stop"><span data-icon="stop"></span></button>
+              <button class="key slim" data-key="FAST_FORWARD" title="Fast forward" aria-label="Fast forward"><span data-icon="ff"></span></button>
+              <button class="key slim" data-key="NEXT" title="Next" aria-label="Next"><span data-icon="next"></span></button>
+            </div>
+
+            <form class="type-row" id="textForm" hidden>
+              <input class="input grow" id="textInput" placeholder="Type on the TV" autocomplete="off"
+                     aria-label="Text to type into the TV's search box or text field">
+              <button class="btn icon" type="button" data-key="BACKSPACE" title="Delete a character" aria-label="Delete a character"><span data-icon="del"></span></button>
+              <button class="btn primary icon" title="Send the text to the TV" aria-label="Send the text to the TV"><span data-icon="send"></span></button>
+            </form>
+
+            <details class="more" data-keyset>
+              <summary id="moreLabel">Number pad and more buttons</summary>
+              <div class="remote-row three" id="numpad" data-keyset>
+                <button class="key num" data-key="DIGIT_1">1</button><button class="key num" data-key="DIGIT_2">2</button><button class="key num" data-key="DIGIT_3">3</button>
+                <button class="key num" data-key="DIGIT_4">4</button><button class="key num" data-key="DIGIT_5">5</button><button class="key num" data-key="DIGIT_6">6</button>
+                <button class="key num" data-key="DIGIT_7">7</button><button class="key num" data-key="DIGIT_8">8</button><button class="key num" data-key="DIGIT_9">9</button>
+                <button class="key num" data-key="GUIDE">Guide</button><button class="key num" data-key="DIGIT_0">0</button><button class="key num" data-key="EXIT">Exit</button>
+              </div>
+              <div class="remote-row" data-keyset>
+                <button class="key color red" data-key="RED" title="Red" aria-label="Red"></button>
+                <button class="key color green" data-key="GREEN" title="Green" aria-label="Green"></button>
+                <button class="key color yellow" data-key="YELLOW" title="Yellow" aria-label="Yellow"></button>
+                <button class="key color blue" data-key="BLUE" title="Blue" aria-label="Blue"></button>
+              </div>
+              <div class="remote-row three" data-keyset>
+                <button class="key" data-key="SEARCH"><span data-icon="search"></span><small>Search</small></button>
+                <button class="key" data-key="CC"><span data-icon="cc"></span><small>Captions</small></button>
+                <button class="key" data-key="RECORD"><span data-icon="rec"></span><small>Record</small></button>
+              </div>
+            </details>
+            <p class="hint">Keyboard: arrows, Enter, Backspace, H, M, Space, +/−</p>
+          </div>
+
+          <!-- Sections -->
+          <div class="panels">
+            <div class="tabs tv-tabs" role="tablist" id="tabs" aria-label="Sections of this TV">
+              <button role="tab" id="tab-remote" data-tab="remote"><span data-icon="remote"></span>Remote</button>
+              <button role="tab" id="tab-apps" data-tab="apps"><span data-icon="grid"></span>Apps</button>
+              <button role="tab" id="tab-plex" data-tab="plex"><span data-icon="film"></span>Plex</button>
+              <button role="tab" id="tab-say" data-tab="say"><span data-icon="megaphone"></span>Announce</button>
+              <button role="tab" id="tab-screen" data-tab="screen"><span data-icon="tv"></span><span id="tabScreenLabel">Screen</span></button>
+              <button role="tab" id="tab-settings" data-tab="settings"><span data-icon="sliders"></span>Settings</button>
+            </div>
+
+            <div class="tab-body" role="tabpanel" aria-labelledby="tab-apps" data-panel="apps" hidden>
+              <div id="appsOff" hidden></div>
+              <section class="block" id="inputsBlock">
+                <h3 class="section-title">Inputs</h3>
+                <div class="input-list" id="inputList"></div>
+              </section>
+              <section class="block" id="appsBlock">
+                <div class="block-head">
+                  <h3 class="section-title grow">Apps</h3>
+                  <input class="input" id="appFilter" placeholder="Filter apps" aria-label="Filter apps" autocomplete="off">
+                  <button class="btn icon" id="appsReload" title="Reload apps" aria-label="Reload apps"><span data-icon="refresh"></span></button>
+                </div>
+                <div class="app-grid" id="appGrid"></div>
+                <form class="row gap custom-app" id="customApp" hidden>
+                  <input class="input grow" id="customAppId" placeholder="App package or link, e.g. com.netflix.ninja"
+                         aria-label="App package or link to open" autocomplete="off">
+                  <button class="btn">Open</button>
+                </form>
+              </section>
+            </div>
+
+            <div class="tab-body" role="tabpanel" aria-labelledby="tab-plex" data-panel="plex" hidden>
+              <div id="plexSignin" hidden></div>
+              <div class="stack plex" id="plexBrowse" hidden>
+                <div class="plex-bar">
+                  <div class="tool-pick" id="plexPick" role="tablist" aria-label="Plex library"></div>
+                  <form class="plex-search" id="plexSearchForm" role="search">
+                    <input class="input" id="plexSearch" type="search" placeholder="Search Plex" aria-label="Search Plex" autocomplete="off">
+                  </form>
+                </div>
+                <nav class="plex-crumb" id="plexCrumb" aria-label="Where you are in Plex" hidden></nav>
+                <div class="plex-filters" id="plexFilters" role="group" aria-label="Filter this library" hidden></div>
+                <div id="plexBody"></div>
+                <p class="muted small plex-foot" id="plexFoot"></p>
+              </div>
+            </div>
+
+            <div class="tab-body" role="tabpanel" aria-labelledby="tab-say" data-panel="say" hidden>
+              <form id="sayForm" class="stack">
+                <label class="field-label" for="sayInput">Message for the people watching this TV</label>
+                <textarea class="input" id="sayInput" rows="3" maxlength="500" placeholder="Dinner is ready, come downstairs!"></textarea>
+                <div class="row gap wrap say-actions">
+                  <select class="input grow" id="sayVoice" data-voices aria-label="Voice"></select>
+                  <button class="btn primary" id="speakBtn" type="button" data-say="speak"><span data-icon="vol"></span>Speak</button>
+                  <button class="btn" id="notifyBtn" type="button" data-say="notify"><span data-icon="bell"></span>Show on screen</button>
+                </div>
+                <p class="muted small" id="sayHelp"></p>
+              </form>
+            </div>
+
+            <div class="tab-body" role="tabpanel" aria-labelledby="tab-screen" data-panel="screen" hidden>
+              <div class="stack" id="screenLiveBox">
+                <div class="screen-frame"><img id="screenImg" alt="What the TV is showing"><div class="screen-msg" id="screenMsg">Loading…</div></div>
+                <div class="row gap wrap">
+                  <label class="row gap small"><input type="checkbox" id="screenLive" checked>Live</label>
+                  <span class="grow"></span>
+                  <span class="muted small" id="screenTime"></span>
+                  <button class="btn icon" id="screenRefresh" title="Capture now" aria-label="Capture now"><span data-icon="refresh"></span></button>
+                </div>
+                <p class="muted small">A 960×540 picture taken by the TV, about once a second while Live is ticked. Streaming apps such as Netflix show black because of copy protection.</p>
+              </div>
+              <div class="stack" id="whatsOn" hidden>
+                <div class="screen-frame whats-on" id="woFrame"></div>
+                <div class="wo-chips" id="woChips"></div>
+                <div class="row gap wrap">
+                  <span class="muted small">This TV can't send a picture of its screen, so this is everything it reports instead.</span>
+                  <span class="grow"></span>
+                  <span class="muted small" id="woTime"></span>
+                  <button class="btn icon" id="woRefresh" title="Read the TV again" aria-label="Read the TV again"><span data-icon="refresh"></span></button>
+                </div>
+                <div class="wo-groups" id="woGroups"></div>
+              </div>
+            </div>
+
+            <div class="tab-body" role="tabpanel" aria-labelledby="tab-settings" data-panel="settings" hidden>
+              <div class="settings-list" id="settingsList"></div>
+              <section class="block">
+                <h3 class="section-title">Name and wake-up</h3>
+                <form class="stack" id="infoForm">
+                  <label class="field-label" for="infoName">Name</label>
+                  <input class="input" id="infoName" autocomplete="off">
+                  <label class="field-label" for="infoMac">MAC address <span class="muted">(needed to turn it on over the network)</span></label>
+                  <div class="row gap">
+                    <input class="input grow mono" id="infoMac" placeholder="aa:bb:cc:dd:ee:ff" autocomplete="off">
+                    <button class="btn" type="button" id="detectMac">Detect</button>
+                  </div>
+                  <div class="row gap"><button class="btn primary">Save</button></div>
+                </form>
+              </section>
+              <section class="block">
+                <h3 class="section-title">Connections</h3>
+                <p class="muted small">TV Commander talks to each TV in every way it understands and picks the best one for each button.</p>
+                <div class="conn-list" id="connList"></div>
+                <div class="tips" id="tips"></div>
+              </section>
+              <section class="block">
+                <h3 class="section-title">About</h3>
+                <dl class="facts" id="facts"></dl>
+              </section>
+              <div class="danger-zone">
+                <button class="btn danger" id="removeTv"><span data-icon="trash"></span><span id="removeTvLabel">Remove this TV</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ All TVs ============ -->
+      <section class="group-view" id="groupView" hidden>
+        <header class="dev-header">
+          <div class="dev-title">
+            <h2>All TVs</h2>
+            <p class="dev-status" id="groupSummary"></p>
+          </div>
+        </header>
+        <div class="group-list" id="groupList"></div>
+        <section class="block card" id="groupActions">
+          <h3 class="section-title" id="groupTitle"></h3>
+          <div class="remote-row group-keys">
+            <button class="key wide" data-group="power:true"><span data-icon="power"></span><small>Turn on</small></button>
+            <button class="key wide" data-group="power:false"><span data-icon="power-off"></span><small>Turn off</small></button>
+            <button class="key wide" data-group="mute:true"><span data-icon="mute"></span><small>Mute</small></button>
+            <button class="key wide" data-group="mute:false"><span data-icon="vol"></span><small>Unmute</small></button>
+            <button class="key wide" data-group="key:VOL_DOWN"><span data-icon="minus"></span><small>Volume down</small></button>
+            <button class="key wide" data-group="key:VOL_UP"><span data-icon="plus"></span><small>Volume up</small></button>
+            <button class="key wide" data-group="key:PLAY_PAUSE"><span data-icon="playpause"></span><small>Play / Pause</small></button>
+            <button class="key wide" data-group="key:HOME"><span data-icon="home"></span><small>Home</small></button>
+          </div>
+          <form id="groupSayForm" class="stack">
+            <label class="field-label" for="groupSayInput" id="groupSayLabel">Announce on these TVs</label>
+            <textarea class="input" id="groupSayInput" rows="2" maxlength="500" placeholder="Bedtime in ten minutes!"></textarea>
+            <div class="row gap wrap say-actions">
+              <select class="input grow" id="groupVoice" data-voices aria-label="Voice"></select>
+              <button class="btn primary" id="groupSpeakBtn"><span data-icon="vol"></span>Speak</button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <!-- ============ Admin panel ============ -->
+      <section class="admin-view" id="adminView" hidden>
+        <header class="dev-header">
+          <div class="dev-title">
+            <h2>Admin panel</h2>
+            <p class="dev-status">TV health, a scan of your home network, network tools and the log.</p>
+          </div>
+          <div class="row gap wrap admin-actions">
+            <a class="btn" href="/api/admin/report.txt" download><span data-icon="file"></span>Download report</a>
+            <button class="btn desktop-only" id="reportSave"><span data-icon="file"></span>Save on the PC</button>
+          </div>
+          <button class="btn icon" id="adminClose" title="Back to the remote" aria-label="Back to the remote"><span data-icon="x"></span></button>
+        </header>
+        <div class="panels">
+          <div class="tabs" role="tablist" id="adminTabs" aria-label="Sections of the admin panel">
+            <button role="tab" id="atab-overview" data-atab="overview"><span data-icon="info"></span>Overview</button>
+            <button role="tab" id="atab-tvs" data-atab="tvs"><span data-icon="tv"></span>TV health</button>
+            <button role="tab" id="atab-network" data-atab="network"><span data-icon="radar"></span>Network scan</button>
+            <button role="tab" id="atab-tools" data-atab="tools"><span data-icon="terminal"></span>Tools</button>
+            <button role="tab" id="atab-log" data-atab="log"><span data-icon="file"></span>Log</button>
+          </div>
+
+          <div class="tab-body" role="tabpanel" aria-labelledby="atab-overview" data-apanel="overview">
+            <div class="row gap"><span class="grow"></span><button class="btn icon" id="overviewReload" title="Refresh" aria-label="Refresh"><span data-icon="refresh"></span></button></div>
+            <div id="aOverview"></div>
+          </div>
+
+          <div class="tab-body" role="tabpanel" aria-labelledby="atab-network" data-apanel="network" hidden>
+            <div class="row gap wrap">
+              <select class="input" id="netSelect" aria-label="Network to scan"></select>
+              <button class="btn primary" id="netScanBtn"><span data-icon="radar"></span>Scan network</button>
+              <span class="grow"></span>
+              <select class="input" id="netHistory" aria-label="Earlier scans"></select>
+            </div>
+            <div class="progress" id="netProgress" hidden></div>
+            <input class="input" id="netFilter" placeholder="Filter by address, name, port or type" aria-label="Filter devices" autocomplete="off">
+            <div class="results" id="netResults"></div>
+          </div>
+
+          <div class="tab-body" role="tabpanel" aria-labelledby="atab-tvs" data-apanel="tvs" hidden>
+            <div class="row gap"><p class="muted small grow">Command counts and timings are since TV Commander started.</p>
+              <button class="btn icon" id="tvsReload" title="Refresh" aria-label="Refresh"><span data-icon="refresh"></span></button></div>
+            <div class="results" id="aTvs"></div>
+          </div>
+
+          <div class="tab-body" role="tabpanel" aria-labelledby="atab-tools" data-apanel="tools" hidden>
+            <div class="tool-pick" id="toolPick" role="tablist" aria-label="Tool">
+              <button data-tool="ping">Ping</button>
+              <button data-tool="traceroute">Traceroute</button>
+              <button data-tool="dns">DNS lookup</button>
+              <button data-tool="ports">Port scan</button>
+              <button data-tool="banner">Service banner</button>
+              <button data-tool="tls">TLS certificate</button>
+              <button data-tool="wol">Wake-on-LAN</button>
+              <button data-tool="arp">ARP check</button>
+            </div>
+            <p class="muted small" id="toolHelp"></p>
+            <form class="tool-form" id="toolForm">
+              <label data-field="host"><span class="field-label" id="toolHostLabel">Device address or name</span>
+                <input class="input mono" id="toolHost" placeholder="192.168.1.1" autocomplete="off"></label>
+              <label data-field="port"><span class="field-label">Port</span>
+                <input class="input mono" id="toolPort" placeholder="80" inputmode="numeric" autocomplete="off"></label>
+              <label data-field="ports"><span class="field-label">Ports (blank = common ports)</span>
+                <input class="input mono" id="toolPorts" placeholder="22,80,443 or 1-1024" autocomplete="off"></label>
+              <label data-field="mac"><span class="field-label">MAC address</span>
+                <input class="input mono" id="toolMac" placeholder="aa:bb:cc:dd:ee:ff" autocomplete="off"></label>
+              <button class="btn primary" id="toolRun"><span data-icon="send"></span>Run</button>
+            </form>
+            <div class="results" id="toolResults"></div>
+            <p class="muted small">Port scans, banners and certificate checks only work on devices on your own network. None of the tools try passwords.</p>
+          </div>
+
+          <div class="tab-body" role="tabpanel" aria-labelledby="atab-log" data-apanel="log" hidden>
+            <div class="row gap wrap">
+              <select class="input" id="logLevel" aria-label="Minimum level">
+                <option value="DEBUG">Everything</option>
+                <option value="INFO">Info and above</option>
+                <option value="WARNING">Warnings and errors</option>
+                <option value="ERROR">Errors only</option>
+              </select>
+              <input class="input grow" id="logSearch" placeholder="Search the log" aria-label="Search the log" autocomplete="off">
+              <label class="row gap small"><input type="checkbox" id="logAuto" checked>Live</label>
+              <button class="btn icon" id="logReload" title="Refresh" aria-label="Refresh"><span data-icon="refresh"></span></button>
+              <button class="btn desktop-only" id="logFolder">Open folder</button>
+            </div>
+            <div class="log-lines mono" id="logLines"></div>
+            <p class="muted small mono break" id="logFile"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <h3 id="modalTitle"></h3>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="/static/app.js?v=10"></script>
+  <script src="/static/admin.js?v=10"></script>
+</body>
+</html>
