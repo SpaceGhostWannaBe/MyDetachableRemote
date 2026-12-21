@@ -20,8 +20,9 @@ cd android
 ```
 
 Without a signing key the release APK is signed with your debug key. GitHub Actions
-(`.github/workflows/android.yml`) builds every push, runs the app on an emulator, and publishes a
-release with the APK when a `v*` tag is pushed. It signs with the keystore in the
+(`.github/workflows/android.yml`) builds every push and runs the app on an emulator. To publish a
+release, change `android/VERSION` (for example to `1.0.1`) and push to main: the workflow tags
+`v1.0.1` and attaches the APK. Pushing a `v*` tag does the same. It signs with the keystore in the
 `TVC_KEYSTORE_B64` secret (base64 of a `.jks` whose store and key password are `tvcommander`,
 alias `tvcommander`). Keep that keystore: Android only installs an update signed with the same key.
 
